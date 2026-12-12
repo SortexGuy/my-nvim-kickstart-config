@@ -61,7 +61,14 @@ return { -- Autocompletion
       ghost_text = { enabled = true, show_with_menu = true },
     },
     sources = {
-      default = { 'lsp', 'path', 'snippets' },
+      -- `lazydev` completes `require` paths and Neovim API fields in Lua
+      -- files (the old nvim-cmp setup had it as its first source). Ranked
+      -- above lua_ls so its module names come first.
+      default = { 'lsp', 'path', 'snippets', 'lazydev' },
+      providers = {
+        lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
+      },
+      -- default = { 'lsp', 'path', 'snippets' },
     },
     snippets = { preset = 'luasnip' },
 

@@ -14,46 +14,38 @@ return {
     wk.setup(opts)
 
     -- document existing key chains
+    -- NOTE: the `{ '<leader>x_', hidden = true }` entries that used to follow
+    -- every group were a which-key v2 idiom (registering `_` as a placeholder
+    -- child); v3's `wk.add` needs only the group itself.
     wk.add {
       { '<leader>c', group = '[C]ode' },
-      { '<leader>c_', hidden = true },
       { '<leader>d', group = '[D]ocument' },
-      { '<leader>d_', hidden = true },
       -- conform.nvim: <leader>ff format, <leader>fd/fb/fe disable/enable
       { '<leader>f', group = '[F]ormat' },
-      { '<leader>f_', hidden = true },
       { '<leader>g', group = '[G]it' },
-      { '<leader>g_', hidden = true },
       { '<leader>h', group = 'Git [H]unk' },
-      { '<leader>h_', hidden = true },
       -- nvim-jdtls: buffer-local, only bound in Java buffers
       { '<leader>j', group = '[J]ava (jdtls)' },
-      { '<leader>j_', hidden = true },
       -- luau-lsp.nvim: buffer-local, only bound in Luau buffers
       { '<leader>l', group = '[L]uau (Roblox)' },
-      { '<leader>l_', hidden = true },
       -- cmake-tools.nvim: buffer-local, only bound in c/cpp/cmake buffers
       { '<leader>m', group = 'C[M]ake' },
-      { '<leader>m_', hidden = true },
       { '<leader>r', group = '[R]ename' },
-      { '<leader>r_', hidden = true },
       { '<leader>s', group = '[S]earch' },
-      { '<leader>s_', hidden = true },
       -- toggles (blame, deleted, inlay hints) plus tsc.nvim's <leader>te/to/tc
       { '<leader>t', group = '[T]oggle / [T]ypecheck' },
-      { '<leader>t_', hidden = true },
       { '<leader>w', group = '[W]orkspace' },
-      { '<leader>w_', hidden = true },
       -- trouble.nvim
       { '<leader>x', group = 'Trouble (diagnostics)' },
-      { '<leader>x_', hidden = true },
     }
 
-    -- register which-key VISUAL mode
-    -- required for visual <leader>hs (hunk stage) to work
-    wk.add({
-      { '<leader>', group = 'VISUAL <leader>', mode = 'v' },
-      { '<leader>h', desc = 'Git [H]unk', mode = 'v' },
-    }, { mode = 'v' })
+    -- Visual-mode label for gitsigns' visual <leader>hs / <leader>hr.
+    wk.add {
+      { '<leader>h', group = 'Git [H]unk', mode = 'v' },
+    }
+    -- wk.add({
+    --   { '<leader>', group = 'VISUAL <leader>', mode = 'v' },
+    --   { '<leader>h', desc = 'Git [H]unk', mode = 'v' },
+    -- }, { mode = 'v' })
   end,
 }

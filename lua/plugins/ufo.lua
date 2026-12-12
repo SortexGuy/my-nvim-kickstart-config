@@ -20,6 +20,30 @@ return {
     },
   },
   config = function(_, opts)
+    -- ufo's default provider chain is `{ 'lsp', 'indent' }` -- treesitter is
+    -- never consulted unless asked for. Chain all three instead (the pattern
+    -- from ufo's `doc/example.lua`): LSP folding ranges when a server provides
+    -- them, then treesitter, then indentation.
+    local function lsp_treesitter_indent(bufnr)
+      local function fallback(err, provider)
+        if type(err) == 'string' and err:match 'UfoFallbackException' then
+          return require('ufo').getFolds(bufnr, provider)
+        end
+        return require('promise').reject(err)
+      end
+      return require('ufo')
+        .getFolds(bufnr, 'lsp')
+        :catch(function(err)
+          return fallback(err, 'treesitter')
+        end)
+        :catch(function(err)
+          return fallback(err, 'indent')
+        end)
+    end
+    opts.provider_selector = function()
+      return lsp_treesitter_indent
+    end
+
     vim.api.nvim_create_autocmd('FileType', {
       group = vim.api.nvim_create_augroup('local_detach_ufo', { clear = true }),
       pattern = opts.filetype_exclude,

@@ -35,6 +35,35 @@ return {
       -- { 'Bilal2453/luvit-meta', lazy = true },
     },
     config = function()
+      -- [[ Inlay hints ]]
+      -- Built-in replacement for `inlay-hints.nvim` (see `lang.lua`), with the
+      -- behaviour it had here: hints start *off* and are only shown once
+      -- toggled, every command acts on the current buffer only, and
+      -- `LspInlayHint` falls back to `Comment` unless the colorscheme styles it.
+      local inlay_hint = vim.lsp.inlay_hint
+
+      ---@param enable boolean|nil `nil` flips the current state
+      ---@param bufnr integer|nil defaults to the current buffer
+      local function set_inlay_hints(enable, bufnr)
+        bufnr = (bufnr == nil or bufnr == 0) and vim.api.nvim_get_current_buf() or bufnr
+        if enable == nil then
+          enable = not inlay_hint.is_enabled { bufnr = bufnr }
+        end
+        inlay_hint.enable(enable, { bufnr = bufnr })
+      end
+
+      vim.api.nvim_set_hl(0, 'LspInlayHint', { link = 'Comment', default = true })
+
+      vim.api.nvim_create_user_command('InlayHintsToggle', function()
+        set_inlay_hints(nil)
+      end, { desc = 'Toggle inlay hints on current buffer' })
+      vim.api.nvim_create_user_command('InlayHintsEnable', function()
+        set_inlay_hints(true)
+      end, { desc = 'Enable inlay hints on current buffer' })
+      vim.api.nvim_create_user_command('InlayHintsDisable', function()
+        set_inlay_hints(false)
+      end, { desc = 'Disable inlay hints on current buffer' })
+
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
         callback = function(event)
@@ -142,11 +171,17 @@ return {
             client
             and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint)
           then
+            -- Same as `:InlayHintsToggle`: scoped to this buffer. The previous
+            -- version read this buffer's state but then called
+            -- `inlay_hint.enable()` with no filter, flipping every buffer.
             map('<leader>th', function()
-              vim.lsp.inlay_hint.enable(
-                not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf }
-              )
+              set_inlay_hints(nil, event.buf)
             end, '[T]oggle Inlay [H]ints')
+            -- map('<leader>th', function()
+            --   vim.lsp.inlay_hint.enable(
+            --     not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf }
+            --   )
+            -- end, '[T]oggle Inlay [H]ints')
           end
         end,
       })
@@ -188,8 +223,10 @@ return {
       -- )
 
       -- Function to provide the driver arg to clangd in Windows
+      -- NOTE: `vim.fn.executable` returns 0/1, and 0 is truthy in Lua, so the
+      -- previous `not vim.fn.executable 'c++'` was always false.
       local function get_clangd_driver_for_windows()
-        if jit.os ~= 'Windows' or not vim.fn.executable 'c++' then
+        if jit.os ~= 'Windows' or vim.fn.executable 'c++' == 0 then
           return '--background-index'
         end
         return '--query-driver=' .. vim.fn.exepath 'c++.exe'
@@ -306,7 +343,18 @@ return {
         --     },
         --   },
         -- },
+        -- Library / runtime setup for Neovim Lua is handled by `lazydev.nvim`
+        -- (declared above), which only adds the plugins a file actually
+        -- `require`s. The previous `on_init` below did the same job by hand
+        -- -- loading *every* runtime directory into lua_ls -- and also lost two
+        -- of them: `vim.tbl_extend` on two lists merges by index, so the
+        -- `${3rd}` entries overwrote items 1 and 2 instead of being appended.
         lua_ls = {
+          settings = {
+            Lua = {},
+          },
+        },
+        --[[ lua_ls = {
           on_init = function(client)
             if client.workspace_folders then
               local path = client.workspace_folders[1].name
@@ -345,7 +393,7 @@ return {
           settings = {
             Lua = {},
           },
-        },
+        }, ]]
       }
 
       -- Mason itself is set up by its own lazy spec above (`opts = {}`), so it
@@ -368,11 +416,21 @@ return {
         'shfmt',
         'fourmolu',
         'sqlfmt',
-        -- Java: the JDT bundles nvim-jdtls loads (see `jdtls.lua`). The
-        -- language server itself (`jdtls`) is installed by Mason too, but is
-        -- deliberately kept out of `automatic_enable` below.
+        -- Java: the server and the JDT bundles nvim-jdtls loads (see
+        -- `jdtls.lua`). `jdtls` is installed here but deliberately kept out
+        -- of `automatic_enable` below. `vscode-java-decompiler` backs
+        -- `contentProvider.preferred = 'fernflower'`.
+        'jdtls',
         'java-debug-adapter',
         'java-test',
+        'vscode-java-decompiler',
+        -- Debug adapters (see `debug.lua`): `js-debug-adapter` is the
+        -- `pwa-node`/`pwa-chrome` server debug.lua points at, `codelldb` is
+        -- what `:CMakeDebug` launches (see `cmake-tools.lua`). Installing them
+        -- here rather than in mason-nvim-dap's list means they are ready
+        -- before nvim-dap is first loaded.
+        'js-debug-adapter',
+        'codelldb',
         -- Luau: the server binary luau-lsp.nvim drives. It is deliberately not
         -- in the `servers` table above, because everything in that table also
         -- gets `vim.lsp.enable`d -- which is exactly what luau-lsp.nvim

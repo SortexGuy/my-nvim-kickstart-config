@@ -41,19 +41,21 @@ return {
     },
   },
 
-  {
-    -- Inlay hints for servers that support them, with `:InlayHintsToggle`.
-    -- NOTE: `lsp-config.lua` also binds `<leader>th` to the built-in
-    -- `vim.lsp.inlay_hint` toggle; this plugin adds the commands and the
-    -- per-server plumbing on top.
-    'MysticalDevil/inlay-hints.nvim',
-    event = 'LspAttach',
-    dependencies = { 'neovim/nvim-lspconfig' },
-    opts = {
-      commands = { enable = true }, -- Enable InlayHints commands, include `InlayHintsToggle`, `InlayHintsEnable` and `InlayHintsDisable`
-      autocmd = { enable = false }, -- Enable the inlay hints on `LspAttach` event
-    },
-  },
+  -- NOTE: `MysticalDevil/inlay-hints.nvim` was removed. Everything it did with
+  -- the options below -- the `:InlayHintsToggle` / `:InlayHintsEnable` /
+  -- `:InlayHintsDisable` buffer-local commands and the `LspInlayHint -> Comment`
+  -- default highlight, with hints left off until toggled -- is now plain
+  -- `vim.lsp.inlay_hint` code in `lsp-config.lua`. It was also the only source
+  -- of `:checkhealth vim.deprecated` warnings (`vim.validate{<table>}`).
+  -- {
+  --   'MysticalDevil/inlay-hints.nvim',
+  --   event = 'LspAttach',
+  --   dependencies = { 'neovim/nvim-lspconfig' },
+  --   opts = {
+  --     commands = { enable = true },
+  --     autocmd = { enable = false },
+  --   },
+  -- },
 
   {
     -- Disabled: `rust_analyzer` via Mason covers the current workflow. Enable

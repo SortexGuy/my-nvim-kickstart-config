@@ -74,9 +74,9 @@ return {
       short = { show = true },
       long = { show = true, max_length = 40 },
     },
-    -- `:CMakeDebug` hands off to nvim-dap (`debug.lua`). codelldb is *not* in
-    -- mason-nvim-dap's `ensure_installed` there -- add it, or `:MasonInstall
-    -- codelldb`, before this will attach.
+    -- `:CMakeDebug` hands off to nvim-dap (`debug.lua`). codelldb is installed
+    -- by mason-tool-installer (`lsp-config.lua`) and its `codelldb` adapter is
+    -- registered by mason-nvim-dap's default handler.
     cmake_dap_configuration = {
       name = 'cpp',
       type = 'codelldb',

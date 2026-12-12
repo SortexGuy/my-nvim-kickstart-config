@@ -100,9 +100,10 @@ return {
         vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 
         -- NOTE: folding is deliberately NOT set here. nvim-ufo owns
-        -- 'foldmethod'/'foldexpr' (see `lua/plugins/ufo.lua`) and already
-        -- falls back to a treesitter/indent provider when the LSP has no
-        -- folding ranges. Setting `vim.wo.foldexpr` here would fight it.
+        -- 'foldmethod'/'foldexpr' (see `lua/plugins/ufo.lua`) and chains
+        -- LSP -> treesitter -> indent providers, so treesitter folds are
+        -- already used when no LSP folding ranges exist. Setting
+        -- `vim.wo.foldexpr` here would fight it.
       end
 
       vim.api.nvim_create_autocmd('FileType', {

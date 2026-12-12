@@ -78,10 +78,11 @@ require('lazy').setup('plugins', {
   performance = {
     rtp = {
       -- Disable unused built-in vim plugins to shave startup time.
-      -- NOTE: `netrwPlugin` is deliberately NOT disabled -- oil.nvim resets
-      -- `vim.g.loaded_netrw` so netrw's `gx`-style helpers stay available.
+      -- `netrwPlugin`: oil.nvim is the file explorer, and `gx` / `:GBrowse`
+      -- go through `vim.ui.open`, so nothing needs netrw any more.
       disabled_plugins = {
         'gzip',
+        'netrwPlugin',
         'tarPlugin',
         'tohtml',
         'tutor',

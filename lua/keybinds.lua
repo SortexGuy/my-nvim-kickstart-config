@@ -32,14 +32,15 @@ nmap('k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 nmap('j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 
 -- Diagnostic keymaps
--- NOTE: `vim.diagnostic.goto_prev()` / `goto_next()` are deprecated and are
--- removed in Neovim 0.13 -- `vim.diagnostic.jump()` replaces both.
-nmap('[d', function()
-  vim.diagnostic.jump { count = -1 }
-end, { desc = 'Go to previous diagnostic message' })
-nmap(']d', function()
-  vim.diagnostic.jump { count = 1 }
-end, { desc = 'Go to next diagnostic message' })
+-- NOTE: `[d` / `]d` are Neovim defaults since 0.11 (`vim.diagnostic.jump`
+-- with `count = -1/1`, exactly what was here), together with `[D`/`]D` for
+-- first/last and `<C-w>d` for the float. The custom copies are redundant.
+-- nmap('[d', function()
+--   vim.diagnostic.jump { count = -1 }
+-- end, { desc = 'Go to previous diagnostic message' })
+-- nmap(']d', function()
+--   vim.diagnostic.jump { count = 1 }
+-- end, { desc = 'Go to next diagnostic message' })
 -- nmap('[d', vim.diagnostic.goto_prev, { desc = 'Go to previous diagnostic message' })
 -- nmap(']d', vim.diagnostic.goto_next, { desc = 'Go to next diagnostic message' })
 nmap(
@@ -48,6 +49,17 @@ nmap(
   { desc = 'Open floating diagnostic message' }
 )
 nmap('<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostics list' })
+
+-- Neovim 0.11+ ships global LSP maps under `gr` (`grn` rename, `gra` code
+-- action, `grr` references, `gri` implementation, `grt` type definition, `grx`
+-- codelens). This config binds `gr` itself to telescope references in
+-- `lsp-config.lua`, and with those defaults present every `gr` press waited
+-- `timeoutlen` for a possible second key. Their equivalents here are
+-- `<leader>rn`, `<leader>ca`, `gr`, `gI` and `<leader>D`. Visual-mode `gra` is
+-- left alone: nothing else uses `gr` in visual mode.
+for _, lhs in ipairs { 'grn', 'gra', 'grr', 'gri', 'grt', 'grx' } do
+  pcall(vim.keymap.del, 'n', lhs)
+end
 
 -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
 -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
@@ -64,8 +76,10 @@ nmap('<A-t>', '<cmd>term<CR>', { desc = 'Open a terminal' })
 -- Keybinds to make split navigation easier.
 --  Use CTRL+<hjkl> to switch between windows
 --
---  NOTE: when tmux is running, `vim-tmux-navigator` claims these same keys via
---  its own lazy `keys` spec so the motion continues across tmux panes.
+--  NOTE: `vim-tmux-navigator` (see `tmux-nav.lua`) claims these same keys via
+--  its lazy `keys` spec on every startup, tmux or not -- outside tmux it falls
+--  back to plain `wincmd`. These four only take effect if that plugin is
+--  disabled.
 --  See `:help wincmd` for a list of all window commands
 nmap('<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
 nmap('<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })

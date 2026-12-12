@@ -1,7 +1,10 @@
 ---@module 'lazy'
 ---@type LazySpec
 return { -- Collection of various small independent plugins/modules
-  'echasnovski/mini.nvim',
+  -- The repository moved from `echasnovski/mini.nvim` to the `nvim-mini`
+  -- organisation; GitHub still redirects the old path.
+  'nvim-mini/mini.nvim',
+  -- 'echasnovski/mini.nvim',
   -- Nothing here is needed before the first screen is drawn; mini.statusline
   -- renders as soon as it loads.
   event = 'VeryLazy',

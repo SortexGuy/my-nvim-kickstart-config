@@ -26,7 +26,7 @@ return { -- Fuzzy Finder (files, lsp, etc)
       desc = 'Telescope: undo history',
     },
   },
-  config = function(_, opts)
+  config = function()
     -- [[ Configure Telescope ]]
     -- See `:help telescope` and `:help telescope.setup()`
     require('telescope').setup {
@@ -70,7 +70,9 @@ return { -- Fuzzy Finder (files, lsp, etc)
     -- Enable Telescope extensions if they are installed
     pcall(require('telescope').load_extension, 'fzf')
     pcall(require('telescope').load_extension, 'ui-select')
-    pcall(require('telescope').load_extension, 'harpoon')
+    -- harpoon2 ships no telescope extension (that was harpoon v1), so this
+    -- was a silent no-op.
+    -- pcall(require('telescope').load_extension, 'harpoon')
     pcall(require('telescope').load_extension, 'undo')
 
     -- See `:help telescope.builtin`

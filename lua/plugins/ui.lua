@@ -24,7 +24,9 @@ return {
 
   {
     -- Renders `#rrggbb`, `blue`, etc. with their actual colour.
-    'NvChad/nvim-colorizer.lua',
+    -- Maintenance moved from NvChad to catgoose; GitHub redirects the old path.
+    'catgoose/nvim-colorizer.lua',
+    -- 'NvChad/nvim-colorizer.lua',
     event = { 'BufReadPost', 'BufNewFile' },
     opts = {
       filetypes = { '*' },

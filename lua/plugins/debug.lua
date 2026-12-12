@@ -23,9 +23,15 @@ return {
     local dapui = require 'dapui'
 
     require('mason-nvim-dap').setup {
-      automatic_setup = true,
+      -- `automatic_setup` was removed in mason-nvim-dap v2 (it is ignored);
+      -- `handlers = {}` is what now registers an adapter for every installed
+      -- debugger -- including the `codelldb` adapter `:CMakeDebug` needs.
+      -- automatic_setup = true,
       automatic_installation = true,
       handlers = {},
+      -- The adapters themselves (`js-debug-adapter`, `codelldb`) are installed
+      -- by mason-tool-installer in `lsp-config.lua`, so they are present
+      -- before this plugin is first loaded.
       ensure_installed = {
         -- Update this to ensure that you have the debuggers for the langs you want
         -- 'delve',

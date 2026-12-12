@@ -76,12 +76,13 @@ return {
   keys = {
     { '-', '<cmd>Oil<cr>', desc = 'Open parent directory' },
   },
-  config = function(_, opts)
-    require('oil').setup(opts)
-    -- Let netrw's helper commands (`gx` and friends) work again after oil has
-    -- claimed the directory-browsing role. See the note in `init.lua` about
-    -- why `netrwPlugin` is not in lazy's `disabled_plugins`.
-    vim.g.loaded_netrw = nil
-  end,
+  -- NOTE: this used to clear `vim.g.loaded_netrw` after setup so that netrw's
+  -- `gx` kept working. `gx` has been part of Neovim itself (`vim.ui.open`)
+  -- since 0.10, and fugitive's `:GBrowse` falls back to `vim.ui.open` when
+  -- netrw is absent, so netrw is now disabled outright (`init.lua`).
+  -- config = function(_, opts)
+  --   require('oil').setup(opts)
+  --   vim.g.loaded_netrw = nil
+  -- end,
   dependencies = { 'nvim-tree/nvim-web-devicons' },
 }

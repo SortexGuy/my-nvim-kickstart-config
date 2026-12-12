@@ -34,16 +34,28 @@ return {
     name = 'kanagawa',
     lazy = false,
     priority = 1000, -- load the colorscheme before everything else
-    opts = {
-      undercurl = true, -- enable undercurls
-      commentStyle = { italic = true },
-      functionStyle = {},
-      keywordStyle = { italic = true },
-      statementStyle = { bold = true },
-      typeStyle = {},
-      transparent = vim.g.transparent_enabled,
-      terminalColors = true, -- define vim.g.terminal_color_{0,17}
-    },
+    -- NOTE: `opts` has to be a function. A plain table is evaluated when
+    -- lazy.nvim *imports this file* at startup -- before transparent.nvim has
+    -- loaded and set `vim.g.transparent_enabled` -- so `transparent` was always
+    -- nil and kanagawa never ran its own transparent mode. A function is only
+    -- called when kanagawa loads, i.e. after transparent.nvim (priority 1001).
+    opts = function()
+      return {
+        undercurl = true, -- enable undercurls
+        commentStyle = { italic = true },
+        functionStyle = {},
+        keywordStyle = { italic = true },
+        statementStyle = { bold = true },
+        typeStyle = {},
+        transparent = vim.g.transparent_enabled == true,
+        terminalColors = true, -- define vim.g.terminal_color_{0,17}
+      }
+    end,
+    -- opts = {
+    --   ...
+    --   transparent = vim.g.transparent_enabled,
+    --   ...
+    -- },
     config = function(_, opts)
       require('kanagawa').setup(opts)
       require('kanagawa').load 'dragon'

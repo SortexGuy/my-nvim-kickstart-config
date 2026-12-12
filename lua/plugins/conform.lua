@@ -30,7 +30,12 @@ return { -- Autoformat
         return
       end
       return {
-        timeout_ms = 500,
+        -- 500 ms (kickstart's default) is shorter than prettierd's daemon
+        -- cold start: `conform.log` had a 'prettierd timeout' entry most
+        -- days, and the save went through unformatted. The budget is shared
+        -- by every formatter in the chain (e.g. prettierd + codespell).
+        timeout_ms = 2000,
+        -- timeout_ms = 500,
         lsp_format = lsp_format_opt,
       }
     end,
@@ -72,14 +77,21 @@ return { -- Autoformat
       css = { 'prettierd', 'prettier', stop_after_first = true },
       html = { 'prettierd', 'prettier', stop_after_first = true },
       yaml = { 'prettierd', 'prettier', stop_after_first = true },
-      markdown = { 'prettierd', 'prettier', stop_after_first = true },
+      -- Not `stop_after_first`: conform applies that to the list *after*
+      -- merging in the `['*']` entry below, so it would also drop codespell.
+      -- Pick the prettier variant here instead and let codespell run after it.
+      markdown = function(bufnr)
+        local prettierd = require('conform').get_formatter_info('prettierd', bufnr)
+        return { prettierd.available and 'prettierd' or 'prettier' }
+      end,
+      -- markdown = { 'prettierd', 'prettier', stop_after_first = true },
       haskell = { 'fourmolu' },
-      -- No java entry, so `lsp_format = 'fallback'` hands format-on-save to
-      -- jdtls, which formats to Eclipse defaults. On a project that is also
-      -- opened in IntelliJ that produces a reformat war over shared files --
-      -- uncomment this to leave Java files alone, or point jdtls at an
-      -- exported Eclipse formatter profile (see `java.format.settings.url`
-      -- in `lua/plugins/jdtls.lua`).
+      -- Java files are left alone on save: with no formatter and the default
+      -- `lsp_format = 'fallback'`, jdtls would format to Eclipse defaults, and
+      -- on a project that is also opened in IntelliJ that produces a reformat
+      -- war over shared files. To format Java on save, delete this line and
+      -- point jdtls at an exported Eclipse formatter profile (see
+      -- `java.format.settings.url` in `lua/plugins/jdtls.lua`).
       java = { lsp_format = 'never' },
       sql = { 'sqlfmt' },
       -- Use the "*" filetype to run formatters on all filetypes.
@@ -87,7 +99,28 @@ return { -- Autoformat
       -- stays gated on the binary existing: before Mason's first install
       -- finishes an unconditional entry makes *every* buffer report a
       -- formatting error on save (`notify_on_error` is on).
-      ['*'] = vim.fn.executable 'codespell' == 1 and { 'codespell' } or {},
+      --
+      -- The check is a function so it runs at format time. As a plain value
+      -- it ran when lazy.nvim imported this file at startup -- before
+      -- mason.nvim had put its `bin/` on `$PATH` -- so it was always `{}` and
+      -- codespell never ran at all.
+      --
+      -- Limited to prose filetypes: `codespell --write-changes` applies every
+      -- correction that has a single candidate, and on this repo that means
+      -- `'[T]ypes'` -> `'[T]types'` in keymap descriptions (luau.lua), and the
+      -- same in identifiers and strings in any code file. Add filetypes to
+      -- `codespell_fts` if you want it elsewhere.
+      ['*'] = function(bufnr)
+        local codespell_fts = { markdown = true, text = true, gitcommit = true }
+        if
+          codespell_fts[vim.bo[bufnr].filetype]
+          and vim.fn.executable 'codespell' == 1
+        then
+          return { 'codespell' }
+        end
+        return {}
+      end,
+      -- ['*'] = vim.fn.executable 'codespell' == 1 and { 'codespell' } or {},
       -- ['*'] = { 'codespell' },
       -- Use the "_" filetype to run formatters on filetypes that don't
       -- have other formatters configured.
